@@ -31,6 +31,11 @@ the daemon's back, every verdict of that Task is `tampered` and the word
 record, and every statement names the Session, hence the agent, that wrote
 it.
 
+Whether that beats plain notes is measured, not assumed: on
+[our benchmark](https://memprove.dev/benchmark/) (240 Claude Code sessions,
+2026-11-26), memprove's memory did no better than the same notes in a plain
+`CLAUDE.md`, and cost 10 to 15% more.
+
 ## Install in two steps
 
 1. Install. Release binaries for macOS on Apple silicon and Linux x86_64
@@ -112,7 +117,9 @@ a file the test run creates, such as a first `Cargo.lock`).
 the last passed run, what can be done next, every active statement with its
 verdict and the commit it is bound to, and what to run again. `end` ends
 the Session. In Claude Code, Codex, Cursor and TRAE the hook injects the Pack at
-the start of every session, and the MCP tools do what the commands do,
+the start of every session (run so far in the real Claude Code and TRAE;
+Codex's and Cursor's hooks and TRAE CN follow each client's documented hook
+input but have not been run there yet), and the MCP tools do what the commands do,
 except running commands: tests are always recorded with `memprove run`.
 
 `memprove --help` lists every command; `docs/guide.md` is the agent's
@@ -179,7 +186,8 @@ The hook reads a command line as a shell would (`&&`, pipes, `bash -c`,
 `$(...)`, `sudo`, `xargs`, `cat .env`), the first matching rule decides,
 and `memprove policy test` runs the `expect` lines in CI.
 `memprove policy init` writes a starter file and each client's hook;
-`docs/policy.md` has the rest.
+`docs/policy.md` has the rest. The hook has been run in Claude Code and
+Codex, not yet in Cursor.
 
 `memprove policy scan` finds the secrets agents have already left in
 their own files: the password inside a command you allowed once
@@ -196,7 +204,9 @@ content from outside (`taint Web(*)`, `taint Mcp(*)`), and `tainted` rules
 apply only to marked sessions (`tainted ask Bash(curl *)`): after the
 agent has read a web page, what could send data out needs a person. No
 model judges the page; the same calls get the same answers. The starter
-file holds this gate as comments.
+file holds this gate as comments. The `taint`, `tainted` and `Secret(...)`
+rules have been tested against each client's documented hook input, not yet
+in a real client.
 
 ## What a session cost, did and read
 
