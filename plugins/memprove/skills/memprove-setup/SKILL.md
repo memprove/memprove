@@ -1,6 +1,6 @@
 ---
 name: memprove-setup
-description: Install memprove and set it up in the current Git repository - memory bound to tests (memprove init), agent evals (memprove eval init) and, when the installed release has it, tool rules every agent obeys (memprove policy init). Use when the user asks to install, set up, enable or configure memprove, memprove eval or memprove policy in this repository.
+description: Set memprove up in the current Git repository - memory bound to tests (memprove init), agent evals (memprove eval init) and, when the installed release has it, tool rules every agent obeys (memprove policy init). memprove itself is installed by the user; when it is missing, this skill says how. Use when the user asks to install, set up, enable or configure memprove, memprove eval or memprove policy in this repository.
 ---
 
 # Set memprove up in this repository
@@ -53,53 +53,25 @@ memprove --version
 - `memprove 0.2.0` or later: go to step 4.
 - Not found, but `~/.memprove/bin/memprove --version` works: use that path
   (see Rules) and apply the line above to the version it prints.
-- `memprove 0.1.x` from `~/.memprove/bin`: step 3 upgrades it in place.
-- Found somewhere other than `~/.memprove/bin` (`command -v memprove` says
-  where): the user installed it their own way. Ask before step 3, which would
-  add a second installation in `~/.memprove`.
+- Not found at all, or `memprove 0.1.x`: go to step 3.
 
-## 3. Install or upgrade
+## 3. When memprove is missing or too old: the user installs it
 
-Release binaries exist for macOS on Apple silicon (`uname -sm` prints
-`Darwin arm64`) and Linux x86_64 with glibc 2.35 or later (Ubuntu 22.04,
-Debian 12). On anything else (Intel macOS, Linux arm64, musl, Windows) stop
-and tell the user that building from source is described at
-https://memprove.dev/docs/guide/install-upgrade-and-backup/ and needs Rust
-and libclang.
+Do not download, install or upgrade memprove yourself, and do not run an
+installer. Stop and tell the user:
 
-Make a new temporary directory outside the repository:
+- that this repository's setup needs memprove 0.2.0 or later, and which version
+  you found, if any;
+- that memprove is installed, or upgraded in place, as described at
+  https://memprove.dev/docs/guide/install-upgrade-and-backup/ ;
+- that release binaries exist for macOS on Apple silicon and Linux x86_64 with
+  glibc 2.35 or later (Ubuntu 22.04, Debian 12), and that on anything else
+  (Intel macOS, Linux arm64, musl, Windows) the same page describes building
+  from source, which needs Rust and libclang.
 
-```bash
-mktemp -d
-```
-
-Then, with `<dir>` standing for the directory it printed, download the
-installer and run it as a command of its own:
-
-```bash
-curl -fsSLo <dir>/install.sh https://memprove.dev/install.sh
-sh <dir>/install.sh --no-write-profile
-~/.memprove/bin/memprove --version
-```
-
-The installer takes the latest release from
-https://github.com/memprove/memprove/releases, stops unless the archive's
-SHA-256 matches the release's `.sha256` file, installs into `~/.memprove`,
-starts the daemon `memproved`, and on an existing installation upgrades it.
-`--no-write-profile` leaves the shell profile alone; ask the user before
-running it again with `--write-profile`, which adds the `PATH` line so later
-sessions find `memprove`.
-
-If it exits with status 1, read its `memprove-install: error:` lines. On a
-checksum mismatch nothing was installed: tell the user and do not install
-memprove another way. If memprove.dev cannot be reached but github.com can,
-install the same release by hand: download
-`memprove-<version>-<target>.tar.gz` and its `.sha256` from the latest release
-(`<target>` is `aarch64-apple-darwin` or `x86_64-unknown-linux-gnu`), check it
-with `shasum -a 256 -c` (Linux: `sha256sum -c`), unpack it, and run
-`bash memprove-<version>-<target>/scripts/install.sh --from-binaries
-memprove-<version>-<target>/bin --no-write-profile` (the script needs bash).
-Stop if the checksum does not match.
+Then wait. When the user says memprove is installed, run
+`memprove --version` (or `~/.memprove/bin/memprove --version`) and go on to
+step 4 if it prints 0.2.0 or later.
 
 ## 4. Memory: `memprove init`
 
@@ -192,8 +164,7 @@ git status --short
 Then tell the user, briefly:
 
 - The memprove version and where it is installed. If `~/.memprove/bin` is not
-  on their `PATH`, the line to add (`export PATH="$HOME/.memprove/bin:$PATH"`),
-  or offer to rerun the installer with `--write-profile`.
+  on their `PATH`, the line to add (`export PATH="$HOME/.memprove/bin:$PATH"`).
 - The files `git status --short` lists: repository content to review and
   commit (`evals/`, the workflow, `.memprove/policy.rules`, the notes in
   `AGENTS.md` or `CLAUDE.md`). memprove's client settings are local and

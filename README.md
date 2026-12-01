@@ -86,8 +86,8 @@ Whether that beats plain notes is measured, not assumed: on
    `begin` and `run`): each becomes an open item marked as imported and not
    verified.
 
-Or let your coding agent do both steps, and set up `memprove eval` and
-`memprove policy` too: add the memprove plugin
+Or, once memprove is installed, let your coding agent do step 2 and set up
+`memprove eval` and `memprove policy` too: add the memprove plugin
 (`/plugin install memprove --marketplace memprove/memprove` in Claude Code;
 `codex plugin marketplace add memprove/memprove`, then
 `codex plugin add memprove@memprove` in Codex) and say "Set up memprove in
