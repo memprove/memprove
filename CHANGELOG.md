@@ -3,6 +3,15 @@
 Each release, with its binaries, is on
 https://github.com/memprove/memprove/releases.
 
+## Unreleased
+
+### Changed
+
+- The plugin's `memprove-setup` skill no longer downloads or runs the
+  installer. When memprove is missing or older than 0.2.0, the agent stops
+  and points the user to the install page; the user installs memprove, and
+  the agent then goes on with the setup.
+
 ## 0.3.1 · 2026-11-27
 
 Fixes TRAE's MCP server, found in the first run in TRAE itself (TRAE

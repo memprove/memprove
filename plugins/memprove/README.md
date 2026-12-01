@@ -5,14 +5,17 @@ sets memprove up in the repository you are in:
 
 > Set up memprove in this repository.
 
-The agent then installs memprove when it is missing (the installer at
-https://memprove.dev/install.sh, which checks the release's SHA-256), and runs
-memprove's own commands: `memprove init` for the memory, `memprove eval init`
-for the evals, `memprove policy init` for the tool rules when the installed
-release has `memprove policy`, and `memprove doctor`. It reports which files
-changed and what is left for you to do. The skill holds no code of its own:
-every change comes from memprove's installer and commands, and each is safe
+The agent then runs memprove's own commands: `memprove init` for the memory,
+`memprove eval init` for the evals, `memprove policy init` for the tool rules
+when the installed release has `memprove policy`, and `memprove doctor`. It
+reports which files changed and what is left for you to do. The skill holds no
+code of its own: every change comes from memprove's commands, and each is safe
 to run again.
+
+You install memprove yourself, as described at
+https://memprove.dev/docs/guide/install-upgrade-and-backup/. When memprove is
+missing or older than 0.2.0, the agent stops, tells you so and points you to
+that page; it does not download or run an installer.
 
 The agent does not commit, push, change your shell profile, write Claude
 Code's allow rules or run an evaluation with a real agent (which would spend
@@ -56,8 +59,8 @@ page needs no install at all:
 
 ## Updates
 
-The plugin sets no `version`, so its version is the commit it was installed
-from, and `claude plugin update memprove@memprove` (or
+The plugin's `version` in `plugin.json` follows memprove's releases, and
+`claude plugin update memprove@memprove` (or
 `codex plugin marketplace upgrade`) brings the skill up to date. The skill
 works with memprove 0.2.0 and later and checks for `memprove policy` before it
 uses it.

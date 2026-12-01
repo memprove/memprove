@@ -4,14 +4,14 @@
     "name": "memprove"
   },
   "metadata": {
-    "description": "The memprove plugin: your coding agent installs memprove and sets it up in a repository.",
+    "description": "The memprove plugin: your coding agent sets memprove up in a repository.",
     "pluginRoot": "plugins"
   },
   "plugins": [
     {
       "name": "memprove",
       "source": "memprove",
-      "description": "Lets your coding agent install memprove and set it up in a repository: memory bound to commits and test runs, agent evals, and tool rules."
+      "description": "Lets your coding agent set memprove up in a repository: memory bound to commits and test runs, agent evals, and tool rules. You install memprove; the agent tells you how if it is missing."
     }
   ]
 }
