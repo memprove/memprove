@@ -15,7 +15,7 @@ to run again.
 You install memprove yourself, as described at
 https://memprove.dev/docs/guide/install-upgrade-and-backup/. When memprove is
 missing or older than 0.2.0, the agent stops, tells you so and points you to
-that page; it does not download or run an installer.
+that page, and leaves the install to you.
 
 The agent does not commit, push, change your shell profile, write Claude
 Code's allow rules or run an evaluation with a real agent (which would spend

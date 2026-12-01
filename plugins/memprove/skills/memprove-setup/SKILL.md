@@ -57,8 +57,8 @@ memprove --version
 
 ## 3. When memprove is missing or too old: the user installs it
 
-Do not download, install or upgrade memprove yourself, and do not run an
-installer. Stop and tell the user:
+Installing or upgrading memprove is the user's job, not yours: stop and tell
+the user:
 
 - that this repository's setup needs memprove 0.2.0 or later, and which version
   you found, if any;
