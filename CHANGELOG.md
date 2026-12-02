@@ -5,6 +5,18 @@ https://github.com/memprove/memprove/releases.
 
 ## Unreleased
 
+### Added
+
+- The plugin's `memprove-accept` skill and `acceptance-checker` subagent:
+  an independent acceptance of a task in Claude Code. The checker lists
+  the behaviours the task asks for before the work (the working agent is
+  shown the list, not how each is checked), writes its own checks after it
+  in a directory outside the repository, and
+  `memprove verify run --contract` runs them on a clean copy; the working
+  agent gets back the behaviours that fail (at most twice), with paths and
+  lines of the checks left out, and the person gets a report. Needs
+  memprove 0.3.0 or later and Python 3.9. See `docs/acceptance.md`.
+
 ### Changed
 
 - The plugin's `memprove-setup` skill no longer downloads or runs the
