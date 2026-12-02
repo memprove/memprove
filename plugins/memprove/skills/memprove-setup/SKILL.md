@@ -7,9 +7,9 @@ description: Set memprove up in the current Git repository - memory bound to tes
 
 memprove is a local memory layer for coding agents: every fact an agent records
 is bound to a commit and a passed test run, and a rule, not a model, says
-whether it still holds. `memprove eval` checks that an agent still does this
-repository's real work; `memprove policy` gives Claude Code, Codex and Cursor
-one set of tool rules. Docs: https://memprove.dev/docs/
+whether it still holds. Its evaluation command (step 5) checks that an agent
+still does this repository's real work; `memprove policy` gives Claude Code,
+Codex and Cursor one set of tool rules. Docs: https://memprove.dev/docs/
 
 The user asked you to set it up. Do the steps below in order. Run each command
 as a command of its own, read its output, then go on. Every step is safe to run
@@ -19,10 +19,10 @@ again. When you are done, report as step 7 says.
 
 - Never read, print or copy `~/.memprove/operator-token` or
   `~/.memprove/config/token`, and never put a token into the repository.
-- Never run `memprove eval run` or `memprove eval ab` with a real agent
-  (`--agent claude-code`, `--agent codex`) unless the user asks for that run:
-  it starts another agent and spends their API credits. `--agent command --
-  true` runs no agent and is fine.
+- Never use the `run` or `ab` subcommand of the evaluation command (step 5)
+  with a real agent (`--agent claude-code`, `--agent codex`) unless the user
+  asks for that run: it starts another agent and spends their API credits.
+  `--agent command -- true` runs no agent and is fine.
 - Do not commit, push, change the shell profile, use `sudo` or build from
   source unless the user asks.
 - If your sandbox blocks a command (no network, a write outside the
@@ -96,7 +96,7 @@ the user. `init` prints Claude Code allow rules (`mcp__memprove`,
 `Bash(memprove run:*)`) without writing them; `memprove init --allow-tools`
 writes them, so ask the user first.
 
-## 5. Evals: `memprove eval init`
+## 5. Evals
 
 ```bash
 memprove eval init --dry-run
@@ -123,10 +123,14 @@ such as `npm ci`): report it and suggest the fix in `evals/smoke.json`; do not
 change the tests. Skip this check if the user wants the setup fast and the
 test suite is slow.
 
-Tell the user that the workflow runs only by hand or on a pull request
-labelled `eval`, and needs the repository secret `ANTHROPIC_API_KEY` (or
-`OPENAI_API_KEY` for Codex). Offer the next step without doing it:
-`memprove eval mine --dry-run` lists tasks it could write from the history.
+Tell the user that the workflow runs only by hand or on a pull request with
+the label the workflow file names, and needs the repository secret
+`ANTHROPIC_API_KEY` (or `OPENAI_API_KEY` for Codex). Offer the next step
+without doing it: this command lists tasks it could write from the history.
+
+```bash
+memprove eval mine --dry-run
+```
 
 ## 6. Tool rules: `memprove policy init`, when the release has it
 
