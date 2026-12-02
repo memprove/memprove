@@ -168,6 +168,18 @@ Every run writes a receipt. `memprove verify init --hook` adds Claude
 Code hooks that verify each time the agent finishes and keep it working
 while a check fails; `docs/verify.md` has the rest.
 
+## Independent acceptance
+
+The plugin's `memprove-accept` skill has a task checked by a second agent
+that never sees how the work was done. Before the work, Claude Code's
+`acceptance-checker` subagent lists the behaviours the task asks for, each
+quoting the task's words; after it, the checker writes its own checks
+through the program's public interface and keeps them outside the
+repository, and `memprove verify` runs them on a clean copy. The working
+agent gets back only what fails, at most twice, and you get a report,
+behaviour by behaviour. The checks are not given to the agent, but it could
+read them on disk; `docs/acceptance.md` says how far the independence goes.
+
 ## One set of tool rules for every agent
 
 `memprove policy` puts the rules for an agent's tool calls in one committed
