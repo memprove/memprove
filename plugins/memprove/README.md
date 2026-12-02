@@ -1,7 +1,13 @@
 # memprove plugin for coding agents
 
-One skill, `memprove-setup`, so that a single sentence to your coding agent
-sets memprove up in the repository you are in:
+Two skills. `memprove-setup` sets memprove up in the repository you are in
+with a single sentence to your coding agent; `memprove-accept`, with the
+`acceptance-checker` subagent, has a task checked independently in Claude
+Code ([below](#independent-acceptance-memprove-accept)).
+
+## Set up: `memprove-setup`
+
+A single sentence to your coding agent:
 
 > Set up memprove in this repository.
 
@@ -20,6 +26,26 @@ that page, and leaves the install to you.
 The agent does not commit, push, change your shell profile, write Claude
 Code's allow rules or run an evaluation with a real agent (which would spend
 API credits) unless you ask it to.
+
+## Independent acceptance: `memprove-accept`
+
+Give a task with the skill, in Claude Code:
+
+```text
+/memprove:memprove-accept <the task>
+```
+
+Before the work, the plugin's `acceptance-checker` subagent lists the
+behaviours the task asks for, each quoting the task's words. After the
+work, it writes a check for each one through the program's public
+interface, in a directory outside the repository
+(`~/.local/state/memprove/accept/`), and `memprove verify` runs them on a
+clean copy of the working tree. The working agent gets back only the
+behaviours that do not hold, at most twice; you get a report, behaviour by
+behaviour. The agent is not given the checks but could read them on disk.
+It needs memprove 0.3.0 or later and Python 3.9 or later, calls no model
+besides the two agents and sends nothing anywhere. It works in Claude Code
+only; `docs/acceptance.md` in the repository has the details.
 
 ## Install
 
