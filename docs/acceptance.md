@@ -7,8 +7,10 @@ interface. `memprove verify` runs the checks on a clean copy of the work; what f
 at most twice; and the person gets a report that says, behaviour by behaviour, whether it holds and which words of
 the task it comes from.
 
-The checks are kept in a directory outside the repository, and the working agent is not told them. It is a skill and
-a subagent of Claude Code, with a helper script; the runs are ordinary `memprove verify` runs with receipts.
+The working agent is shown the list of behaviours before it starts, as the definition of done, like a test plan
+given to a developer. The checks, and the inputs and values they use, are kept in a directory outside the repository,
+and the working agent is not told them, like held-out test cases. It is a skill and a subagent of Claude Code, with a
+helper script; the runs are ordinary `memprove verify` runs with receipts.
 
 ## Use it
 
@@ -28,8 +30,9 @@ agent's own.
 1. **Start.** `accept.py new` makes the acceptance directory; the agent writes the task into it, word for word.
 2. **Plan.** The `acceptance-checker` subagent reads the task, and only the task, and writes `behaviors.md`: each
    behaviour states one thing that can be observed from outside the code, and quotes the words of the task it comes
-   from. It answers the working agent with a count, not the list.
-3. **Work.** The working agent does the task as it would without the skill.
+   from. It answers with a count; `accept.py list` then prints, for the working agent, each behaviour's number,
+   heading and quoted words, and leaves out how it is observed.
+3. **Work.** The working agent does the task as it would without the skill, with that list as what done means.
 4. **Checks.** When the agent considers the work done, the checker reads the task, its behaviours and the
    repository's public interface (the README and docs, `--help`, argument definitions, routes, exported signatures)
    and writes one POSIX shell script per behaviour. It reads code only to find how to call it, never to decide what a
@@ -65,7 +68,10 @@ job of the repository's own `.memprove/verify.json`.
 
 ## What the working agent is told
 
-Only what the helper prints. On a send-back: each failing behaviour's number and description, how its check ended
+Only what the helper prints. Before the work, `accept.py list`: each behaviour's number, its heading (what holds, in
+the task's terms) and the words of the task it quotes. Not the `How it is observed:` line, the checks, or the inputs
+and expected values they use; the checker is told to keep those out of the heading. On a send-back: each failing
+behaviour's number and description, how its check ended
 (`exited with code 1`, `ran past its limit of 300 s`) and the last 20 lines of its standard output and standard
 error. Every path into the acceptance directory in that output is replaced by `<check>`; a line that holds a whole
 line of 12 characters or more of a check script, a line that starts with `#!`, and the source lines a Python
@@ -87,6 +93,8 @@ the summary `run` prints, which names the scripts.
 
 - The checker has its own context: it starts from the task, not from the working agent's reasoning, and its list is
   written before the work begins.
+- The working agent knows what will be checked (the list) but not how (the checks and their inputs). Knowing the
+  list lets it aim at what the person asked for; not knowing the checks keeps it from fitting the work to them.
 - The checks are not in the repository, and the working agent is not told them. **It could read them on disk**; the
   skill tells it not to, and nothing stops it.
 - A `memprove policy` rule such as `deny Read(~/.local/state/memprove/accept/**)` would also refuse the checker:

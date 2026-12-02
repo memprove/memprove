@@ -3,6 +3,8 @@
 
 Usage:
   accept.py new [--repo DIR]     make the acceptance directory of a task; print its path
+  accept.py list DIR             print the behaviours for the working agent: number, what holds and
+                                 the task's words, not how they are observed
   accept.py contract DIR         check behaviors.md and checks/, then write contract.json
   accept.py run DIR              run the checks with `memprove verify` on a clean copy of the work;
                                  print what to send back to the working agent, or the report
@@ -440,9 +442,9 @@ def report(rows, setup, meta, receipt, run_dir, task, verdict_line):
         "## What this shows and what it does not",
         "",
         "- A separate checker listed the behaviours from the task's own words before the work started, "
-        "and wrote the checks after it, through the program's public interface. The checks are kept "
-        "outside the repository and the working agent was not told them; it could have read them on "
-        "disk.",
+        "and wrote the checks after it, through the program's public interface. The working agent was "
+        "given the list before it started, not the checks or their inputs; those are kept outside the "
+        "repository, where it could have read them on disk.",
         "- A behaviour the task does not state is not checked. A check can be wrong: where a behaviour "
         "does not hold, read its line in the task before changing the work.",
         "",
@@ -476,13 +478,7 @@ def cmd_run(args):
     meta = load_meta(directory)
     root = Path(meta["repository"])
     task = read_task(directory)
-    try:
-        text = (directory / "behaviors.md").read_text(encoding="utf-8")
-    except OSError as error:
-        raise Failure(f"no behaviors.md in {directory}: the checker writes it first") from error
-    behaviours, problems = parse_behaviours(text, task)
-    if problems:
-        raise Failure("behaviors.md is not valid; the checker fixes it: " + "; ".join(problems))
+    behaviours = read_behaviours(directory, task)
     receipt, run_dir = verify(directory, root)
     rows, setup = outcomes(behaviours, receipt, run_dir)
     tree = receipt["candidate"]["tree"]
@@ -535,6 +531,33 @@ def cmd_run(args):
     return code
 
 
+def read_behaviours(directory, task):
+    try:
+        text = (directory / "behaviors.md").read_text(encoding="utf-8")
+    except OSError as error:
+        raise Failure(f"no behaviors.md in {directory}: the checker writes it first") from error
+    behaviours, problems = parse_behaviours(text, task)
+    if problems:
+        raise Failure("behaviors.md is not valid; the checker fixes it: " + "; ".join(problems))
+    return behaviours
+
+
+def cmd_list(args):
+    directory = acceptance_dir(args)
+    load_meta(directory)
+    behaviours = read_behaviours(directory, read_task(directory))
+    lines = [
+        f"memprove accept: {len(behaviours)} behaviours must hold when the task is done",
+        "The checker wrote them from the task's words. Its checks, and the inputs they use, are kept "
+        "from you; do not look for them.",
+    ]
+    for behaviour in behaviours:
+        lines += ["", f"{behaviour['id']}: {behaviour['title']}",
+                  f"  From the task: \u201c{unquote(behaviour['quote'])}\u201d"]
+    sys.stdout.write("\n".join(lines) + "\n")
+    return EXIT_PASS
+
+
 def cmd_report(args):
     directory = acceptance_dir(args)
     path = directory / "report.md"
@@ -562,7 +585,7 @@ def acceptance_dir(args):
     return Path(args[0]).expanduser().resolve()
 
 
-COMMANDS = {"new": cmd_new, "contract": cmd_contract, "run": cmd_run, "report": cmd_report}
+COMMANDS = {"new": cmd_new, "list": cmd_list, "contract": cmd_contract, "run": cmd_run, "report": cmd_report}
 
 
 def main(argv):

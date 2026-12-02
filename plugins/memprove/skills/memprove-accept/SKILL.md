@@ -1,24 +1,25 @@
 ---
 name: memprove-accept
-description: Independent acceptance of a coding task. Before the work, a separate checker subagent lists the behaviours the task asks for; after it, the checker writes its own behaviour checks outside the repository, memprove verify runs them on a clean copy of the work, what fails comes back to you to fix (at most twice), and the person gets a plain-language report. Use only when the user asks for an independent acceptance or an independent check of a task, or types /memprove:memprove-accept.
+description: Independent acceptance of a coding task. Before the work, a separate checker subagent lists the behaviours the task asks for, and you get that list; after the work, the checker writes its own behaviour checks outside the repository, memprove verify runs them on a clean copy of the work, what fails comes back to you to fix (at most twice), and the person gets a plain-language report. Use only when the user asks for an independent acceptance or an independent check of a task, or types /memprove:memprove-accept.
 ---
 
 # Independent acceptance of a task
 
 You do the task. A separate checker, this plugin's `acceptance-checker` subagent, decides from
 the task's own words what has to hold when it is done, and checks it from the outside after you
-finish. You get back only what does not hold; the person gets a report that says, behaviour by
-behaviour, whether it holds and which words of the task it comes from.
-
-The checker's list and its checks are kept in a directory outside the repository and are not
-given to you. You could read them on disk: do not. Checks written from the task, not from your
-work, are the point of this skill.
+finish. You get its list of behaviours before you start, as the definition of done. You do not
+get its checks or the inputs they use: those are kept in a directory outside the repository, and
+you could read them on disk, but do not. Checks written from the task, not from your work, are
+the point of this skill. After the checks run you get back only what does not hold; the person
+gets a report that says, behaviour by behaviour, whether it holds and which words of the task it
+comes from.
 
 ## Rules
 
-- Until step 7, never open, list, search or print the acceptance directory's `behaviors.md`,
-  `checks/` or `contract.json`, or the receipts and logs of an acceptance run under
-  `.git/memprove-verify/`. Work only from what the helper prints.
+- Until step 7, never open, list, search or print anything in the acceptance directory but
+  `task.md` (`behaviors.md`, `checks/`, `contract.json`), or the receipts and logs of an
+  acceptance run under `.git/memprove-verify/`. Work only from what the helper prints: the list
+  of step 3 and the results of step 6.
 - Never edit `task.md`, `behaviors.md`, `checks/` or `contract.json`, and do not change the
   repository's tests only to make a behaviour hold.
 - Do not commit or push unless the user asks. Nothing in this skill sends anything anywhere.
@@ -69,12 +70,21 @@ Repository: <the repository root>
 Helper: python3 <this skill's folder>/scripts/accept.py
 ```
 
-It answers with one line, `Wrote <n> behaviours.` Do not ask it what they are.
+It answers with one line, `Wrote <n> behaviours.` Then print the list:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/accept.py" list "ACCEPT_DIR"
+```
+
+It prints each behaviour's number, what has to hold and the task's words it comes from; how the
+checker will observe it stays with the checker. If it exits 3, the list is not valid: start the
+checker again in mode `plan`, with the problem in the prompt.
 
 ## 4. Do the work
 
-Do the task as you would without this skill, with the repository's own tests and checks. Do not
-mention the acceptance in code, tests or commit messages.
+Do the task as you would without this skill, with the repository's own tests and checks, and
+with the list of step 3 as what done means. Do not mention the acceptance in code, tests or
+commit messages.
 
 ## 5. Checks: when you consider the work done
 

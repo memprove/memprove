@@ -177,8 +177,9 @@ quoting the task's words; after it, the checker writes its own checks
 through the program's public interface and keeps them outside the
 repository, and `memprove verify` runs them on a clean copy. The working
 agent gets back only what fails, at most twice, and you get a report,
-behaviour by behaviour. The checks are not given to the agent, but it could
-read them on disk; `docs/acceptance.md` says how far the independence goes.
+behaviour by behaviour. The agent sees the list of behaviours before it
+starts; the checks and their inputs are not given to it, but it could read
+them on disk; `docs/acceptance.md` says how far the independence goes.
 
 ## One set of tool rules for every agent
 

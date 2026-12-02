@@ -42,7 +42,9 @@ interface, in a directory outside the repository
 (`~/.local/state/memprove/accept/`), and `memprove verify` runs them on a
 clean copy of the working tree. The working agent gets back only the
 behaviours that do not hold, at most twice; you get a report, behaviour by
-behaviour. The agent is not given the checks but could read them on disk.
+behaviour. The agent is shown the list of behaviours before it starts, as
+the definition of done; it is not given the checks or their inputs, but
+could read them on disk.
 It needs memprove 0.3.0 or later and Python 3.9 or later, calls no model
 besides the two agents and sends nothing anywhere. It works in Claude Code
 only; `docs/acceptance.md` in the repository has the details.
