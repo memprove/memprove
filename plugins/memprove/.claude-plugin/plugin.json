@@ -10,5 +10,6 @@
   "homepage": "https://memprove.dev/docs/",
   "repository": "https://github.com/memprove/memprove",
   "license": "Apache-2.0",
+  "privacyPolicyUrl": "https://memprove.dev/privacy/",
   "keywords": ["memory", "agent-memory", "evals", "agent-policy", "setup"]
 }
